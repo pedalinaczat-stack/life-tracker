@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>MindOS — трекер жизни</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+
+  <style>
+    :root{
+      --bg:#020617;
+      --bg-card:#0b1220;
+      --bg-soft:#020617;
+      --border:#1f2937;
+      --accent:#22c55e;
+      --accent-soft:rgba(34,197,94,0.14);
+      --accent2:#38bdf8;
+      --text:#e5e7eb;
+      --text-muted:#9ca3af;
+      --radius:18px;
+      --shadow:0 18px 35px rgba(15,23,42,.9);
+      --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:var(--font);
+      background:radial-gradient(circle at top,#020617 0,#020617 40%,#000 100%);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+    }
+    .app{
+      width:100%;
+      max-width:520px;
+      min-height:100vh;
+      padding:10px 10px 80px;
+      position:relative;
+    }
+    @media(min-width:768px){.app{padding:16px 0 90px}}
+    .header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      margin-bottom:10px;
+    }
+    .header-card{
+      background:linear-gradient(135deg,#020617,#020617);
+      border-radius:26px;
+      border:1px solid rgba(148,163,184,.35);
+      padding:10px 14px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(16px);
+    }
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:flex-start;
+    }
+    .header-title{
+      font-size:1rem;
+      font-weight:600;
+    }
+    .header-sub{
+      font-size:.75rem;
+      color:var(--text-muted);
+      margin-top:2px;
+    }
+    .header-chip{
+      font-size:.72rem;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.98);
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      margin-bottom:4px;
+      white-space:nowrap;
+    }
+    .header-chip span.icon{font-size:.9rem}
+    .header-chip-accent{
+      border-color:rgba(56,189,248,.8);
+      background:rgba(15,23,42,.98);
+      color:#e0f2fe;
+    }
+    .header-bottom{
+      display:flex;
+      justify-content:space-between;
+      margin-top:4px;
+      gap:6px;
+      align-items:center;
+    }
+    .header-date-main{
+      font-size:.85rem;
+      font-weight:500;
+    }
+    .header-date-sub{
+      font-size:.75rem;
+      color:var(--text-muted);
+    }
+    .pill-soft{
+      font-size:.7rem;
+      border-radius:999px;
+      padding:2px 8px;
+      border:1px dashed rgba(148,163,184,.4);
+      background:rgba(15,23,42,.97);
+      color:var(--text-muted);
+    }
+
+    main{margin-top:10px}
+    .view{display:none}
+    .view-active{display:block}
+
+    .card{
+      background:var(--bg-card);
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      padding:8px 10px;
+      margin-bottom:8px;
+      box-shadow:var(--shadow);
+    }
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      margin-bottom:4px;
+      gap:6px;
+    }
+    .card-title{
+      font-size:.85rem;
+      font-weight:500;
+    }
+    .card-sub{
+      font-size:.72rem;
+      color:var(--text-muted);
+      text-align:right;
+    }
+
+    .muted{font-size:.74rem;color:var(--text-muted)}
+    .muted-sm{font-size:.7rem;color:var(--text-muted)}
+
+    .mood-row{
+      display:flex;
+      gap:4px;
+      margin-top:4px;
+    }
+    .mood-btn{
+      flex:1;
+      border-radius:999px;
+      border:1px solid #111827;
+      background:var(--bg-soft);
+      padding:4px 0;
+      font-size:.75rem;
+      color:var(--text-muted);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:2px;
+      cursor:pointer;
+    }
+    .mood-btn span.icon{font-size:1.1rem}
+    .mood-btn-active{
+      border-color:rgba(34,197,94,.9);
+      background:var(--accent-soft);
+      color:#bbf7d0;
+    }
+
+    .input,.select,textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid #111827;
+      background:var(--bg-soft);
+      padding:6px 8px;
+      font-size:.78rem;
+      color:var(--text);
+      outline:none;
+    }
+    .input::placeholder,textarea::placeholder{color:rgba(148,163,184,.6)}
+    textarea{resize:vertical;min-height:48px;max-height:120px}
+    .field{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+    .field-label{font-size:.72rem;color:var(--text-muted)}
+
+    .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .btn{
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:.74rem;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.98);
+      color:var(--text);
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+    }
+    .btn span.icon{font-size:.9rem}
+    .btn-primary{
+      border:none;
+      background:linear-gradient(135deg,var(--accent),#4ade80);
+      color:#022c22;
+      font-weight:500;
+    }
+
+    .mini-kpi-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .mini-kpi{
+      padding:3px 7px;
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,.45);
+      font-size:.7rem;
+      background:rgba(15,23,42,.98);
+    }
+
+    .value-item,.contact-item,.mission-item,.feeling-item{
+      margin-top:4px;
+      padding:6px 8px;
+      border-radius:12px;
+      border:1px solid #1f2937;
+      background:rgba(15,23,42,.98);
+      font-size:.74rem;
+    }
+    .value-item-header,.contact-header,.mission-header{
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+      margin-bottom:2px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 7px;
+      border-radius:999px;
+      font-size:.68rem;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.98);
+      color:var(--text-muted);
+    }
+    .chip-good{
+      border-color:rgba(34,197,94,.8);
+      background:rgba(22,163,74,.18);
+      color:#bbf7d0;
+    }
+
+    .tag-row{display:flex;flex-wrap:wrap;gap:4px}
+    .tag{
+      padding:3px 7px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.98);
+      font-size:.7rem;
+      color:var(--text-muted);
+      cursor:pointer;
+    }
+    .tag-selected{
+      border-color:rgba(56,189,248,.8);
+      background:rgba(37,99,235,.2);
+      color:#e0f2fe;
+    }
+
+    .mini-bar-row{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+    .mini-bar{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .mini-bar-label{
+      font-size:.7rem;
+      color:var(--text-muted);
+      width:60px;
+    }
+    .mini-bar-track{
+      flex:1;
+      height:5px;
+      border-radius:999px;
+      background:#020617;
+      overflow:hidden;
+    }
+    .mini-bar-fill{
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--accent),#a3e635);
+      width:0;
+    }
+    .mini-bar-val{
+      font-size:.7rem;
+      width:28px;
+      text-align:right;
+      color:var(--text-muted);
+    }
+
+    .brain-area{
+      margin-top:6px;
+      padding:6px 8px;
+      border-radius:12px;
+      border:1px dashed rgba(148,163,184,.5);
+      background:rgba(15,23,42,.98);
+      font-size:.75rem;
+      min-height:38px;
+    }
+    .brain-seq{
+      font-size:1.3rem;
+      letter-spacing:.3em;
+      text-align:center;
+      margin-top:4px;
+      margin-bottom:2px;
+    }
+
+    .bottom-nav{
+      position:fixed;
+      left:0;right:0;bottom:0;
+      display:flex;
+      justify-content:center;
+      z-index:20;
+    }
+    .bottom-nav-inner{
+      width:100%;
+      max-width:520px;
+      padding:6px 10px 12px;
+    }
+    .bottom-nav-card{
+      border-radius:999px;
+      background:rgba(15,23,42,.98);
+      border:1px solid rgba(37,99,235,.7);
+      display:flex;
+      gap:4px;
+      padding:4px 4px;
+      box-shadow:var(--shadow);
+    }
+    .nav-btn{
+      flex:1;
+      border:none;
+      border-radius:999px;
+      background:transparent;
+      color:var(--text-muted);
+      font-size:.7rem;
+      padding:4px 4px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      cursor:pointer;
+    }
+    .nav-btn span.icon{font-size:.9rem}
+    .nav-btn-active{
+      background:rgba(37,99,235,.28);
+      color:#f9fafb;
+      box-shadow:0 0 0 1px rgba(59,130,246,.5);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-card">
+      <div class="header-top">
+        <div>
+          <div class="header-title" id="head-title">MindOS</div>
+          <div class="header-sub" id="head-sub">Мозг · эмоции · люди в одном месте.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div class="header-chip" id="head-time">
+            <span class="icon">⏱️</span><span>--:--</span>
+          </div>
+          <div class="header-chip header-chip-accent" id="head-mode">
+            <span class="icon">🎯</span><span>режим: обычный</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-bottom">
+        <div>
+          <div class="header-date-main" id="head-date-main">Сегодня</div>
+          <div class="header-date-sub" id="head-date-sub">Один день, чтобы сдвинуть жизнь.</div>
+        </div>
+        <div class="pill-soft" id="head-tz">Часовой пояс…</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view view-active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Сегодня</div>
+          <div class="card-sub" id="home-meta"></div>
+        </div>
+        <div class="field">
+          <div class="field-label">Быстрый чек настроения</div>
+          <div class="mood-row" id="home-mood-row">
+            <button class="mood-btn" data-mood="1"><span class="icon">💀</span><span>Говно</span></button>
+            <button class="mood-btn" data-mood="2"><span class="icon">😕</span><span>Так себе</span></button>
+            <button class="mood-btn" data-mood="3"><span class="icon">😐</span><span>Норм</span></button>
+            <button class="mood-btn" data-mood="4"><span class="icon">🙂</span><span>Ок</span></button>
+            <button class="mood-btn" data-mood="5"><span class="icon">🔥</span><span>Огонь</span></button>
+          </div>
+          <div class="muted-sm">1 тап — запись улетает в лог эмоций.</div>
+        </div>
+        <div class="mini-kpi-row" id="home-kpi"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Привычки дня</div>
+          <div class="card-sub" id="home-habits-meta"></div>
+        </div>
+        <div id="home-habits"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Ценности сегодня</div>
+          <div class="card-sub" id="home-values-meta"></div>
+        </div>
+        <div id="home-values"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Люди / миссии</div>
+          <div class="card-sub" id="home-people-meta"></div>
+        </div>
+        <div id="home-people"></div>
+      </div>
+    </section>
+
+    <!-- BRAIN -->
+    <section id="view-brain" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Мозг · обзор</div>
+          <div class="card-sub" id="brain-meta"></div>
+        </div>
+        <div class="muted-sm" id="brain-summary"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Память (цифры)</div>
+          <div class="card-sub" id="brain-memory-meta"></div>
+        </div>
+        <div class="muted-sm">5 раундов: показываем последовательность, ты вводишь из памяти.</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="brain-memory-start"><span class="icon">▶️</span><span>Старт</span></button>
+          <button class="btn" id="brain-memory-reset"><span class="icon">🧹</span><span>Сбросить игру</span></button>
+        </div>
+        <div class="brain-area" id="brain-memory-area">Нажми «Старт».</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Скорость реакции</div>
+          <div class="card-sub" id="brain-react-meta"></div>
+        </div>
+        <div class="muted-sm">Нажми старт, жди «ЖМИ», потом тапни как можно быстрее.</div>
+        <div class="btn-row">
+          <button class="btn" id="brain-react-start"><span class="icon">⚡</span><span>Старт</span></button>
+        </div>
+        <div class="brain-area" id="brain-react-area">Поле реакции.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Ментальная математика</div>
+          <div class="card-sub" id="brain-math-meta"></div>
+        </div>
+        <div class="muted-sm">8 примеров без калькулятора. Только голова.</div>
+        <div class="field">
+          <div class="field-label">Сложность</div>
+          <select class="select" id="math-level">
+            <option value="easy">Лёгкий (1–9, +/−)</option>
+            <option value="mid" selected>Средний (2–15, +/−/×)</option>
+            <option value="hard">Жёсткий (5–30, +/−/×)</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="math-start"><span class="icon">🧮</span><span>Старт</span></button>
+        </div>
+        <div class="brain-area" id="math-area">Примеры появятся здесь.</div>
+        <div class="field">
+          <div class="field-label">Ответ</div>
+          <input class="input" id="math-answer" type="number" inputmode="numeric" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="math-submit"><span class="icon">✅</span><span>Ответить</span></button>
+        </div>
+        <div class="muted-sm" id="math-status"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Внимание · стрелки</div>
+          <div class="card-sub" id="arrows-meta"></div>
+        </div>
+        <div class="muted-sm">5 раундов: показываем последовательность стрелок, ты воспроизводишь по кнопкам.</div>
+        <div class="btn-row">
+          <button class="btn" id="arrows-start"><span class="icon">🎯</span><span>Старт</span></button>
+        </div>
+        <div class="brain-area" id="arrows-area">
+          Игра на рабочую память/фокус появится здесь.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Фокус · цвета (Stroop)</div>
+          <div class="card-sub" id="stroop-meta"></div>
+        </div>
+        <div class="muted-sm">Выбирай цвет текста, а не слово. Конфликт нагружает префронталку.</div>
+        <div class="btn-row">
+          <button class="btn" id="stroop-start"><span class="icon">🎨</span><span>Старт</span></button>
+        </div>
+        <div class="brain-area" id="stroop-area">
+          Нажми «Старт».
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Последние сессии</div>
+          <div class="card-sub"></div>
+        </div>
+        <div class="mini-kpi-row" id="brain-log"></div>
+      </div>
+    </section>
+
+    <!-- FEELINGS -->
+    <section id="view-feelings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Эмоции</div>
+          <div class="card-sub" id="feelings-meta"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Настроение</div>
+          <div class="mood-row" id="feelings-mood-row">
+            <button class="mood-btn" data-m="1"><span class="icon">💀</span><span>1</span></button>
+            <button class="mood-btn" data-m="2"><span class="icon">😕</span><span>2</span></button>
+            <button class="mood-btn" data-m="3"><span class="icon">😐</span><span>3</span></button>
+            <button class="mood-btn" data-m="4"><span class="icon">🙂</span><span>4</span></button>
+            <button class="mood-btn" data-m="5"><span class="icon">🔥</span><span>5</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Энергия</div>
+          <div class="mood-row" id="feelings-energy-row">
+            <button class="mood-btn" data-e="1"><span class="icon">🪫</span><span>1</span></button>
+            <button class="mood-btn" data-e="2"><span class="icon">😴</span><span>2</span></button>
+            <button class="mood-btn" data-e="3"><span class="icon">🙂</span><span>3</span></button>
+            <button class="mood-btn" data-e="4"><span class="icon">⚡</span><span>4</span></button>
+            <button class="mood-btn" data-e="5"><span class="icon">🚀</span><span>5</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Стресс</div>
+          <div class="mood-row" id="feelings-stress-row">
+            <button class="mood-btn" data-s="1"><span class="icon">🧊</span><span>1</span></button>
+            <button class="mood-btn" data-s="2"><span class="icon">🙂</span><span>2</span></button>
+            <button class="mood-btn" data-s="3"><span class="icon">😟</span><span>3</span></button>
+            <button class="mood-btn" data-s="4"><span class="icon">😰</span><span>4</span></button>
+            <button class="mood-btn" data-s="5"><span class="icon">💣</span><span>5</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Теги</div>
+          <div class="tag-row" id="feelings-tags"></div>
+          <div class="btn-row">
+            <button class="btn" id="feelings-add-tag"><span class="icon">➕</span><span>Свой тег</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Заметка</div>
+          <textarea class="input" id="feelings-note" placeholder="Сон, конфликты, тупняк, спорт и т.д."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="feelings-save"><span class="icon">💾</span><span>Сохранить</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Сегодня</div>
+          <div class="card-sub" id="feelings-today-meta"></div>
+        </div>
+        <div id="feelings-today"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">7 дней · динамика</div>
+          <div class="card-sub" id="feelings-week-meta"></div>
+        </div>
+        <div class="mini-bar-row" id="feelings-week-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">7 дней · триггеры</div>
+          <div class="card-sub" id="feelings-tags-meta"></div>
+        </div>
+        <div class="muted-sm" id="feelings-tags-body"></div>
+      </div>
+    </section>
+
+    <!-- VALUES -->
+    <section id="view-values" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Принципы</div>
+          <div class="card-sub" id="values-meta"></div>
+        </div>
+        <div class="muted-sm">Личный код. Только то, за что не хочешь себе врать.</div>
+        <div class="btn-row">
+          <button class="btn" id="values-add"><span class="icon">➕</span><span>Добавить принцип</span></button>
+        </div>
+        <div id="values-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Чеклист за сегодня</div>
+          <div class="card-sub" id="values-today-meta"></div>
+        </div>
+        <div id="values-today"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">7 дней</div>
+          <div class="card-sub" id="values-week-meta"></div>
+        </div>
+        <div class="muted-sm" id="values-week-text"></div>
+      </div>
+    </section>
+
+    <!-- PEOPLE -->
+    <section id="view-people" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Контакты</div>
+          <div class="card-sub" id="contacts-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="contacts-add"><span class="icon">➕</span><span>Добавить</span></button>
+        </div>
+        <div id="contacts-due" class="muted-sm" style="margin-top:4px;"></div>
+        <div id="contacts-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Миссии</div>
+          <div class="card-sub" id="missions-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="missions-add"><span class="icon">🎯</span><span>Новая миссия</span></button>
+        </div>
+        <div id="missions-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Социальные задания</div>
+          <div class="card-sub" id="social-meta"></div>
+        </div>
+        <div class="muted-sm" id="social-body">Нажми «Задание», чтобы получить мини-квест на людей/общение.</div>
+        <div class="btn-row">
+          <button class="btn" id="social-next"><span class="icon">🧩</span><span>Задание</span></button>
+          <button class="btn" id="social-done"><span class="icon">✅</span><span>Выполнил</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Слова / фразы</div>
+          <div class="card-sub" id="vocab-meta"></div>
+        </div>
+        <div class="muted-sm" id="vocab-body">Нажми «Слово».</div>
+        <div class="btn-row">
+          <button class="btn" id="vocab-next"><span class="icon">📚</span><span>Слово</span></button>
+          <button class="btn" id="vocab-know"><span class="icon">✅</span><span>Знаю</span></button>
+          <button class="btn" id="vocab-review"><span class="icon">🔁</span><span>Повтор</span></button>
+          <button class="btn" id="vocab-add"><span class="icon">➕</span><span>Своё</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Разговоры / кругозор</div>
+          <div class="card-sub" id="talk-meta"></div>
+        </div>
+        <div class="muted-sm" id="talk-body">Нажми кнопку ниже.</div>
+        <div class="btn-row">
+          <button class="btn" id="talk-ice"><span class="icon">💬</span><span>Icebreaker</span></button>
+          <button class="btn" id="talk-deep"><span class="icon">🕳️</span><span>Глубже</span></button>
+          <button class="btn" id="talk-smart"><span class="icon">📈</span><span>Умно</span></button>
+          <button class="btn" id="talk-done"><span class="icon">✅</span><span>Обсудил</span></button>
+        </div>
+        <div class="muted-sm" id="knowledge-body" style="margin-top:6px;">Тема на кругозор.</div>
+        <div class="btn-row">
+          <button class="btn" id="knowledge-next"><span class="icon">🌍</span><span>Новая тема</span></button>
+          <button class="btn" id="knowledge-done"><span class="icon">✅</span><span>Сделал</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Профиль</div>
+          <div class="card-sub" id="profile-meta"></div>
+        </div>
+        <div class="muted-sm">Всё хранится локально в браузере.</div>
+        <div class="field">
+          <div class="field-label">Имя / ник</div>
+          <input class="input" id="profile-name" placeholder="Как тебя называть?" />
+        </div>
+        <div class="field">
+          <div class="field-label">Фокус (через запятую)</div>
+          <input class="input" id="profile-focus" placeholder="мозг, эмоции, люди…" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="profile-save"><span class="icon">💾</span><span>Сохранить профиль</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Привычки</div>
+          <div class="card-sub" id="settings-habits-meta"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="habit-add"><span class="icon">➕</span><span>Добавить привычку</span></button>
+        </div>
+        <div id="settings-habits-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Данные</div>
+          <div class="card-sub"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="export-json"><span class="icon">📤</span><span>Экспорт JSON</span></button>
+          <label class="btn">
+            <span class="icon">📥</span><span>Импорт JSON</span>
+            <input type="file" id="import-json" accept="application/json" style="display:none;">
+          </label>
+        </div>
+        <div class="muted-sm" style="margin-top:4px;">JSON — полный бэкап/восстановление.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <div class="bottom-nav-card">
+        <button class="nav-btn nav-btn-active" data-view="home"><span class="icon">🏠</span><span>Дом</span></button>
+        <button class="nav-btn" data-view="brain"><span class="icon">🧠</span><span>Мозг</span></button>
+        <button class="nav-btn" data-view="feelings"><span class="icon">😶</span><span>Эмоции</span></button>
+        <button class="nav-btn" data-view="values"><span class="icon">🧱</span><span>Код</span></button>
+        <button class="nav-btn" data-view="people"><span class="icon">🧑‍🤝‍🧑</span><span>Люди</span></button>
+        <button class="nav-btn" data-view="settings"><span class="icon">⚙️</span><span>Сет</span></button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "mindos_life_v2";
+
+const DEFAULT_TAGS = [
+  "Сон","Работа","Учёба","Спорт","Еда","Деньги","Отношения","Семья",
+  "Скролл","Перегруз","Тревога","Радость","Фокус","Лень"
+];
+
+const DEFAULT_VALUES = [
+  {title:"Держу слово",description:"Если обещаю — делаю."},
+  {title:"Не обсуждаю за спиной",description:"Проблемы — в лицо или никак."},
+  {title:"Беру ответственность",description:"Сначала смотрю, что могу сделать сам."}
+];
+
+const DEFAULT_HABITS = [
+  {title:"Тренировка / движение"},
+  {title:"20+ мин чтения"},
+  {title:"Без тупого скролла >30 мин"}
+];
+
+const VOCAB_BASE = [
+  {id:"v1",phrase:"skin in the game",tr:"лично участвовать и нести риск"},
+  {id:"v2",phrase:"double-check",tr:"перепроверить"},
+  {id:"v3",phrase:"long story short",tr:"короче говоря"},
+  {id:"v4",phrase:"hands-on experience",tr:"живой практический опыт"},
+  {id:"v5",phrase:"red flag",tr:"тревожный сигнал"},
+  {id:"v6",phrase:"trade-off",tr:"компромисс, баланс потерь/выигрыша"},
+  {id:"v7",phrase:"on the same page",tr:"на одной волне"},
+  {id:"v8",phrase:"big picture",tr:"общая картина"},
+  {id:"v9",phrase:"game changer",tr:"радикальное изменение правил игры"},
+  {id:"v10",phrase:"back-of-the-envelope math",tr:"грубый прикидочный расчёт"},
+  {id:"v11",phrase:"parking lot the idea",tr:"отложить идею на потом"},
+  {id:"v12",phrase:"bottleneck",tr:"узкое место"},
+  {id:"v13",phrase:"leverage",tr:"рычаг, использовать во благо"},
+  {id:"v14",phrase:"bias",tr:"предвзятость, искажение"},
+  {id:"v15",phrase:"trial and error",tr:"метод проб и ошибок"},
+  {id:"v16",phrase:"word of mouth",tr:"сарафанное радио"},
+  {id:"v17",phrase:"rule of thumb",tr:"приблизительное практическое правило"},
+  {id:"v18",phrase:"break even",tr:"выйти в ноль"},
+  {id:"v19",phrase:"run the numbers",tr:"просчитать цифры"},
+  {id:"v20",phrase:"opportunity cost",tr:"альтернативная стоимость, цена выбора"},
+  {id:"v21",phrase:"take it with a grain of salt",tr:"воспринимать с долей скепсиса"},
+  {id:"v22",phrase:"play it by ear",tr:"действовать по ситуации"},
+  {id:"v23",phrase:"no-brainer",tr:"очевидное решение"},
+  {id:"v24",phrase:"edge",tr:"преимущество, фора"},
+  {id:"v25",phrase:"overthink",tr:"перемудрить, перекручивать в голове"}
+];
+
+const TALK_ICE = [
+  "Если бы завтра был свободный день без лимита денег — как бы ты его прожил?",
+  "Какое место в мире сейчас больше всего хочешь увидеть и почему?",
+  "Какой самый необычный комплимент тебе делали?",
+  "Какая еда для тебя = детство?",
+  "Если бы можно было мгновенно освоить один навык — что бы ты выбрал?",
+  "Какой фильм ты бы пересмотрел(а) сейчас с нуля, забыв сюжет?",
+  "Самая странная работа, о которой ты слышал?",
+  "Какой город тебе показался самым живым?",
+  "Если бы был подкаст про твою жизнь — как бы он назывался?",
+  "Что для тебя идеальный выходной?"
+];
+
+const TALK_DEEP = [
+  "Когда в последний раз ты по-честному собой гордился?",
+  "Какое решение в этом году сильнее всего на тебя повлияло?",
+  "Чего тебе сейчас не хватает больше — структуры или свободы?",
+  "Если ничего не менять, как будет выглядеть твоя жизнь через 3 года?",
+  "Какое качество в людях ты раньше недооценивал, а сейчас ценишь?",
+  "Какая эмоция чаще всего мешает тебе принимать решения?",
+  "Если бы надо было назвать 3 главных приоритета на ближайший год — какие?",
+  "В какой момент ты понял(а), что стал(а) взрослым?",
+  "Что для тебя «успех» без красивых слов?",
+  "О чём ты чаще всего жалеешь, когда ложишься спать?"
+];
+
+const TALK_SMART = [
+  "Согласен ли ты, что внимание — главная валюта XXI века?",
+  "Что, по-твоему, будет с классическим образованием через 10–15 лет?",
+  "Как ты определяешь «умного человека»?",
+  "Какие навыки вообще не потеряют ценность в ближайшие 20 лет?",
+  "Считаешь ли ты, что соцсети больше помогают или вредят обществу?",
+  "Если бы ты создавал(а) свою страну — с чего бы начал(а)?",
+  "Нужно ли каждому человеку уметь инвестировать?",
+  "Как бы ты объяснил(а) ребёнку, что такое инфляция?",
+  "Какой самый опасный самообман сейчас распространён у молодёжи?",
+  "Что важнее для развития: дисциплина или вдохновение?"
+];
+
+const KNOW_TOPICS = [
+  "Что такое сложный процент и почему он решает в инвестициях.",
+  "Чем актив отличается от пассива по Киосаки (и какие у тебя уже есть).",
+  "Как устроена бизнес-модель Netflix или Spotify.",
+  "Почему бюджет — это не ограничение, а карта свободы.",
+  "Как работает инфляция и почему её нужно обгонять.",
+  "В чём сила привычек: эффект 1% роста каждый день.",
+  "Система 12-недельного года: как сжать цели в короткие спринты.",
+  "Что такое когнитивные искажения (Anchoring, Confirmation bias и др.).",
+  "Почему мозгу так нравится прокрастинация (дофамин и быстрые награды).",
+  "Как работают маркетплейсы: комиссия, логистика, unit-экономика.",
+  "Что такое CAC, LTV и как их считают.",
+  "Модели принятия решений: ожидание × вероятность.",
+  "Как устроены банковские депозиты и кредиты.",
+  "Почему важно уметь читать P&L и cashflow.",
+  "Как устроена реклама аукционного типа (Facebook Ads / Google)."
+];
+
+const SOCIAL_QUESTS = [
+  "Напиши одному человеку, с которым давно не общался, без повода.",
+  "Скажи искренний комплимент незнакомому человеку или знакомому.",
+  "Спроси у друга/подруги, какая цель у него/неё на ближайший месяц.",
+  "Позови кого-то на кофе/чай без повестки, просто пообщаться.",
+  "Задай умный вопрос на паре/встречe/созвоне.",
+  "Сделай человеку маленькую услугу и не акцентируй на этом внимание.",
+  "Напиши родителям или близким, что ценишь их (без пафоса, по-простому).",
+  "Поддержи знакомого, у которого сейчас сложный период.",
+  "Познакомься сегодня хотя бы с одним новым человеком.",
+  "Спроси у человека, чем он/она сейчас живёт, и дослушай до конца.",
+  "Вместо скролла — напиши в 2–3 чата первым.",
+  "Поделись одной полезной штукой (книга, подкаст, мысль) с другом.",
+  "Сделай небольшой голосовой, а не текст, одному человеку.",
+  "Спроси совет у человека, которого уважаешь.",
+  "Сделай искренний «спасибо» человеку, которого обычно не замечаешь."
+];
+
+let state = {
+  profile:{name:"",focus:[]},
+  habits:[],
+  habitChecks:{}, // date -> {habitId: true}
+  moods:[],       // {id,dateTime,mood,energy,stress,tags,note}
+  brain:{
+    memory:[],
+    reaction:[],
+    math:[],
+    arrows:[],
+    stroop:[]
+  },
+  values:[],
+  valueChecks:{}, // date -> {valueId:{kept,comment}}
+  contacts:[],    // {id,name,channel,freqDays,lastDate,tags:[]}
+  missions:[],    // {id,date,title,done}
+  vocab:{custom:[],logs:[]}, // logs: {id,date,status}
+  conv:{logs:[]}, // {id,date,type:"talk"/"knowledge"/"social",kind?,text}
+  tags:[],
+  meta:{created:null}
+};
+
+let memGame=null;
+let reactGame=null;
+let mathGame=null;
+let arrowsGame=null;
+let stroopGame=null;
+
+let feelMood=null,feelEnergy=null,feelStress=null;
+let feelTags=new Set();
+let currentVocab=null,currentTalk=null,currentTopic=null,currentSocial=null;
+
+function genId(p){return p+"_"+Math.random().toString(36).slice(2,10);}
+function todayKey(){
+  const d=new Date();d.setHours(0,0,0,0);
+  return d.toISOString().slice(0,10);
+}
+function formatDateShort(str){
+  const d=new Date(str);
+  const dd=String(d.getDate()).padStart(2,"0");
+  const mm=String(d.getMonth()+1).padStart(2,"0");
+  return dd+"."+mm;
+}
+function setText(id,txt){
+  const el=document.getElementById(id);
+  if(el)el.textContent=txt;
+}
+function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const obj=JSON.parse(raw);
+      if(obj && typeof obj==="object") state=obj;
+    }
+  }catch(e){console.error(e);}
+  if(!state.meta || !state.meta.created) state.meta={created:todayKey()};
+  if(!Array.isArray(state.habits)||!state.habits.length){
+    state.habits=DEFAULT_HABITS.map(h=>({id:genId("hb"),title:h.title,active:true}));
+  }
+  if(!Array.isArray(state.values)||!state.values.length){
+    state.values=DEFAULT_VALUES.map(v=>({id:genId("val"),title:v.title,description:v.description,active:true}));
+  }
+  if(!Array.isArray(state.tags)||!state.tags.length){
+    state.tags=[...DEFAULT_TAGS];
+  }
+  if(!state.brain) state.brain={memory:[],reaction:[],math:[],arrows:[],stroop:[]};
+  if(!state.brain.arrows) state.brain.arrows=[];
+  if(!state.brain.stroop) state.brain.stroop=[];
+  if(!state.vocab) state.vocab={custom:[],logs:[]};
+  if(!state.conv) state.conv={logs:[]};
+  if(!state.habitChecks) state.habitChecks={};
+  if(!state.valueChecks) state.valueChecks={};
+}
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){console.error(e);}
+}
+
+// дисциплина по дням
+function dayDisciplineScore(key){
+  const activeHabits=state.habits.filter(h=>h.active);
+  const hTotal=activeHabits.length;
+  let hDone=null;
+  if(hTotal>0){
+    const checks=state.habitChecks[key]||{};
+    let done=0;
+    activeHabits.forEach(h=>{if(checks[h.id])done++;});
+    hDone=(done/hTotal)*100;
+  }
+  const activeValues=state.values.filter(v=>v.active);
+  const vTotal=activeValues.length;
+  let vDone=null;
+  if(vTotal>0){
+    const checks=state.valueChecks[key]||{};
+    let hit=0,have=0;
+    activeValues.forEach(v=>{
+      if(checks[v.id]){have++;if(checks[v.id].kept)hit++;}
+    });
+    if(have>0)vDone=(hit/vTotal)*100;
+  }
+  if(hDone===null && vDone===null)return null;
+  if(hDone!==null && vDone===null)return hDone;
+  if(hDone===null && vDone!==null)return vDone;
+  return (hDone+vDone)/2;
+}
+
+// HEADER
+function updateHeader(){
+  const now=new Date();
+  setText("head-time", now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
+  setText("head-date-main",now.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}));
+  let tz="локальное время";
+  try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(e){}
+  setText("head-tz",tz);
+  const name=state.profile?.name||"";
+  setText("head-title", name?`MindOS · ${name}`:"MindOS");
+
+  // режим / хардкор
+  const keys=[];
+  for(let i=0;i<3;i++){
+    const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);
+    keys.push(d.toISOString().slice(0,10));
+  }
+  let lowDays=0,haveAny=false;
+  keys.forEach(k=>{
+    const s=dayDisciplineScore(k);
+    if(s!==null){haveAny=true;if(s<50)lowDays++;}
+  });
+  const headMode=document.getElementById("head-mode");
+  const headSub=document.getElementById("head-sub");
+  if(haveAny && lowDays>=2){
+    headMode.innerHTML='<span class="icon">⚠️</span><span>режим: хардкор</span>';
+    headSub.textContent="2+ дней ниже 50%. Не казни себя — просто соберись сегодня.";
+  }else{
+    headMode.innerHTML='<span class="icon">🎯</span><span>режим: обычный</span>';
+    headSub.textContent="Мозг · эмоции · люди в одном месте.";
+  }
+}
+
+// HOME
+function renderHome(){
+  const t=todayKey();
+  const todayMoods=state.moods.filter(m=>m.dateTime.startsWith(t));
+  if(!todayMoods.length){
+    setText("home-meta","Сегодня ещё нет записей.");
+  }else{
+    const avg=todayMoods.reduce((s,m)=>s+m.mood,0)/todayMoods.length;
+    setText("home-meta",`${todayMoods.length} записей · настроение ${avg.toFixed(1)}/5`);
+  }
+
+  // habits
+  const box=document.getElementById("home-habits");
+  const meta=document.getElementById("home-habits-meta");
+  box.innerHTML="";
+  const activeHabits=state.habits.filter(h=>h.active);
+  if(!activeHabits.length){
+    meta.textContent="Привычки не заданы.";
+    box.innerHTML='<div class="muted-sm">Добавь их во вкладке «Сет».</div>';
+  }else{
+    const checks=state.habitChecks[t]||{};
+    let done=0;
+    activeHabits.forEach(h=>{
+      const ch=!!checks[h.id];
+      if(ch)done++;
+      const div=document.createElement("div");
+      div.className="value-item";
+      div.innerHTML=
+        `<div class="value-item-header">
+          <div>${h.title}</div>
+          <div><input type="checkbox" data-home-habit="${h.id}" ${ch?"checked":""}></div>
+        </div>`;
+      box.appendChild(div);
+    });
+    const perc=Math.round(done/activeHabits.length*100);
+    meta.textContent=`${done}/${activeHabits.length} · ${perc}%`;
+  }
+
+  // values today
+  const vBox=document.getElementById("home-values");
+  const vMeta=document.getElementById("home-values-meta");
+  vBox.innerHTML="";
+  const activeValues=state.values.filter(v=>v.active);
+  if(!activeValues.length){
+    vMeta.textContent="Нет активных принципов.";
+    vBox.innerHTML='<div class="muted-sm">Задай их во вкладке «Код».</div>';
+  }else{
+    const checks=state.valueChecks[t]||{};
+    let kept=0;
+    activeValues.slice(0,3).forEach(v=>{
+      const ck=checks[v.id]?.kept||false;
+      if(ck)kept++;
+      const div=document.createElement("div");
+      div.className="value-item";
+      div.innerHTML=
+        `<div class="value-item-header">
+          <div>${v.title}</div>
+          <div><input type="checkbox" data-home-value="${v.id}" ${ck?"checked":""}></div>
+        </div>`;
+      vBox.appendChild(div);
+    });
+    vMeta.textContent=`${kept}/${activeValues.length} выполнено`;
+  }
+
+  // people: миссии + связи
+  const mBox=document.getElementById("home-people");
+  const mMeta=document.getElementById("home-people-meta");
+  mBox.innerHTML="";
+  const todayMissions=state.missions.filter(m=>m.date===t);
+  const todaySocial=state.conv.logs.filter(l=>l.date===t && l.type==="social").length;
+  let textMeta="";
+  if(todayMissions.length) textMeta+=`миссий: ${todayMissions.length} `;
+  if(todaySocial) textMeta+=(textMeta?"· ":"")+`соц.зад.: ${todaySocial}`;
+  if(!textMeta) textMeta="На сегодня нет запланированных действий по людям.";
+  mMeta.textContent=textMeta;
+  if(todayMissions.length){
+    const m=todayMissions[0];
+    mBox.innerHTML=
+      `<div class="chip ${m.done?"chip-good":""}">
+        <span>🎯</span>
+        <span>${m.title}</span>
+      </div>`;
+  }else{
+    mBox.innerHTML='<div class="muted-sm">Задай себе миссию во вкладке «Люди».</div>';
+  }
+
+  // mini KPI
+  const k=document.getElementById("home-kpi");
+  k.innerHTML="";
+  const mem=state.brain.memory;
+  const math=state.brain.math;
+  const arrows=state.brain.arrows;
+  const stroop=state.brain.stroop;
+  const reac=state.brain.reaction;
+  const mini=(txt)=>{
+    const d=document.createElement("div");
+    d.className="mini-kpi";d.textContent=txt;k.appendChild(d);
+  };
+  const lastMem=mem[mem.length-1];
+  const lastMath=math[math.length-1];
+  const lastArr=arrows[arrows.length-1];
+  const lastSt=stroop[stroop.length-1];
+  const lastReac=reac[reac.length-1];
+  if(lastMem) mini(`Память: ${lastMem.score}% (${formatDateShort(lastMem.date)})`);
+  if(lastMath) mini(`Математика: ${lastMath.acc}% (${formatDateShort(lastMath.date)})`);
+  if(lastArr) mini(`Стрелки: ${lastArr.score}% (${formatDateShort(lastArr.date)})`);
+  if(lastSt) mini(`Цвета: ${lastSt.acc}% (${formatDateShort(lastSt.date)})`);
+  if(lastReac) mini(`Реакция: ${lastReac.ms} мс (${formatDateShort(lastReac.date)})`);
+  if(!k.innerHTML) mini("Мозг: ещё нет тренировок — начни с любой игры.");
+}
+
+// BRAIN
+function renderBrain(){
+  const mem=state.brain.memory||[];
+  const reac=state.brain.reaction||[];
+  const math=state.brain.math||[];
+  const arrows=state.brain.arrows||[];
+  const stroop=state.brain.stroop||[];
+
+  const total=mem.length+reac.length+math.length+arrows.length+stroop.length;
+  setText("brain-meta", total?`Всего сессий: ${total}.`:"Пока нет тренировок.");
+
+  const scores=[];
+  mem.forEach(s=>scores.push(s.score));
+  math.forEach(s=>scores.push(s.acc));
+  arrows.forEach(s=>scores.push(s.score));
+  stroop.forEach(s=>scores.push(s.acc));
+  let summary="Начни с одной честной тренировки в день.";
+  if(scores.length){
+    const avg=scores.reduce((a,b)=>a+b,0)/scores.length;
+    if(avg>=80) summary=`Мозг держится мощно (ср. ${avg.toFixed(0)}%). Главное — регулярность без фанатизма.`;
+    else if(avg>=50) summary=`Средний уровень (≈${avg.toFixed(0)}%). Есть база, но можно выжать больше за счёт стабильных сессий.`;
+    else summary=`Пока результаты низкие (≈${avg.toFixed(0)}%), но это просто точка старта. Важнее кривая, а не цифра.`;
+  }
+  setText("brain-summary",summary);
+
+  const mMeta=document.getElementById("brain-memory-meta");
+  mMeta.textContent=mem.length?`Последняя: ${mem[mem.length-1].score}% (${formatDateShort(mem[mem.length-1].date)})`:"Нет сессий.";
+
+  const rMeta=document.getElementById("brain-react-meta");
+  if(!reac.length)rMeta.textContent="Нет замеров.";
+  else{
+    const best=Math.min(...reac.map(s=>s.ms));
+    rMeta.textContent=`Лучший: ${best} мс.`;
+  }
+
+  const mtMeta=document.getElementById("brain-math-meta");
+  mtMeta.textContent=math.length?`Последняя: ${math[math.length-1].acc}% (${formatDateShort(math[math.length-1].date)})`:"Нет сессий.";
+
+  const aMeta=document.getElementById("arrows-meta");
+  aMeta.textContent=arrows.length?`Последняя: ${arrows[arrows.length-1].score}% (${formatDateShort(arrows[arrows.length-1].date)})`:"Нет сессий.";
+
+  const sMeta=document.getElementById("stroop-meta");
+  sMeta.textContent=stroop.length?`Последняя: ${stroop[stroop.length-1].acc}% (${formatDateShort(stroop[stroop.length-1].date)})`:"Нет сессий.";
+
+  const log=document.getElementById("brain-log");
+  log.innerHTML="";
+  const lastCombined=[...mem.slice(-2),...math.slice(-2),...arrows.slice(-2),...stroop.slice(-2)].sort((a,b)=> (a.date||"").localeCompare(b.date||""));
+  lastCombined.slice(-8).forEach(s=>{
+    const d=document.createElement("div");
+    d.className="mini-kpi";
+    if(s.score!=null && s.type!=="stroop" && s.type!=="math") d.textContent=`Память/стрелки: ${s.score}% · ${formatDateShort(s.date)}`;
+    else if(s.acc!=null) d.textContent=`Математика/цвета: ${s.acc}% · ${formatDateShort(s.date)}`;
+    log.appendChild(d);
+  });
+  reac.slice(-3).forEach(s=>{
+    const d=document.createElement("div");
+    d.className="mini-kpi";
+    d.textContent=`Реакция ${s.ms} мс · ${formatDateShort(s.date)}`;
+    log.appendChild(d);
+  });
+}
+
+// memory game
+function startMemGame(){
+  memGame={round:0,total:5,seq:"",rounds:[]};
+  const area=document.getElementById("brain-memory-area");
+  area.innerHTML='<div class="muted-sm">Раунд 1 из 5. Готовься.</div>';
+  setTimeout(runMemRound,600);
+}
+function runMemRound(){
+  const area=document.getElementById("brain-memory-area");
+  if(!memGame || memGame.round>=memGame.total){finishMemGame();return;}
+  memGame.round++;
+  const len=3+Math.min(2,memGame.round-1);
+  let seq="";
+  for(let i=0;i<len;i++)seq+=Math.floor(Math.random()*10);
+  memGame.seq=seq;
+  area.innerHTML=
+    `<div class="muted-sm">Раунд ${memGame.round} из ${memGame.total}. Запомни.</div>`+
+    `<div class="brain-seq">${seq.split("").join(" ")}</div>`;
+  setTimeout(()=>{
+    area.innerHTML=
+      `<div class="muted-sm">Введи последовательность.</div>
+       <input class="input" id="mem-input" autocomplete="off">
+       <div class="btn-row"><button class="btn btn-primary" id="mem-check"><span class="icon">✅</span><span>Ок</span></button></div>`;
+    const inp=document.getElementById("mem-input");
+    const btn=document.getElementById("mem-check");
+    if(inp)inp.focus();
+    if(btn)btn.onclick=checkMemAnswer;
+    if(inp)inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();checkMemAnswer();}};
+  },1600);
+}
+function checkMemAnswer(){
+  const inp=document.getElementById("mem-input");
+  const area=document.getElementById("brain-memory-area");
+  if(!memGame||!inp)return;
+  const ans=inp.value.trim();
+  const ok=ans===memGame.seq;
+  memGame.rounds.push({seq:memGame.seq,ans,ok});
+  area.innerHTML=`<div class="muted-sm">${ok?"Верно":"Неверно"}.</div>`;
+  setTimeout(runMemRound,700);
+}
+function finishMemGame(){
+  if(!memGame)return;
+  const correct=memGame.rounds.filter(r=>r.ok).length;
+  const score=Math.round(correct/memGame.rounds.length*100);
+  state.brain.memory.push({id:genId("mem"),date:todayKey(),score});
+  saveState();
+  document.getElementById("brain-memory-area").innerHTML=
+    `<div class="muted-sm">Сессия сохранена: ${score}% (${correct}/${memGame.rounds.length}).</div>`;
+  memGame=null;
+  renderBrain();renderHome();
+}
+
+// reaction
+function startReact(){
+  const area=document.getElementById("brain-react-area");
+  if(reactGame)return;
+  reactGame={phase:"wait",start:0,timeout:null};
+  area.innerHTML='<div class="muted-sm">Жди «ЖМИ». Не нажимай заранее.</div>';
+  const delay=800+Math.random()*2500;
+  reactGame.timeout=setTimeout(()=>{
+    if(!reactGame)return;
+    reactGame.phase="go";
+    reactGame.start=performance.now();
+    area.innerHTML='<div class="muted-sm" style="font-size:1.1rem;">ЖМИ!</div>';
+  },delay);
+}
+function reactClick(){
+  const area=document.getElementById("brain-react-area");
+  if(!reactGame)return;
+  if(reactGame.phase==="wait"){
+    area.innerHTML='<div class="muted-sm">Рано. Жди сигнал.</div>';
+    return;
+  }
+  if(reactGame.phase==="go"){
+    const ms=Math.round(performance.now()-reactGame.start);
+    if(reactGame.timeout)clearTimeout(reactGame.timeout);
+    state.brain.reaction.push({id:genId("rt"),date:todayKey(),ms});
+    saveState();
+    area.innerHTML=`<div class="muted-sm">Результат: ${ms} мс.</div>`;
+    reactGame=null;
+    renderBrain();renderHome();
+  }
+}
+
+// math
+function genMath(){
+  const lvl=document.getElementById("math-level").value;
+  let min,max,ops;
+  if(lvl==="easy"){min=1;max=9;ops=["+","-"];}
+  else if(lvl==="mid"){min=2;max=15;ops=["+","-","*"];}
+  else{min=5;max=30;ops=["+","-","*"];}
+  let a=min+Math.floor(Math.random()*(max-min+1));
+  let b=min+Math.floor(Math.random()*(max-min+1));
+  const op=ops[Math.floor(Math.random()*ops.length)];
+  if(op==="-"&&b>a){const t=a;a=b;b=t;}
+  let res=(op==="+")?a+b:(op==="*"?a*b:a-b);
+  return{expr:`${a} ${op} ${b}`,ans:res};
+}
+function startMath(){
+  mathGame={total:8,index:0,correct:0,start:Date.now(),cur:null};
+  nextMath();
+}
+function nextMath(){
+  const area=document.getElementById("math-area");
+  const input=document.getElementById("math-answer");
+  if(!mathGame)return;
+  if(mathGame.index>=mathGame.total){finishMath();return;}
+  mathGame.cur=genMath();
+  mathGame.index++;
+  area.innerHTML=`<div class="muted-sm">Пример ${mathGame.index} из ${mathGame.total}.</div>
+                  <div class="brain-seq">${mathGame.cur.expr}</div>`;
+  if(input){input.value="";input.focus();}
+}
+function submitMath(){
+  if(!mathGame)return;
+  const input=document.getElementById("math-answer");
+  if(!input)return;
+  const v=Number(input.value.trim());
+  if(!Number.isFinite(v)){alert("Нужна цифра.");return;}
+  if(v===mathGame.cur.ans)mathGame.correct++;
+  nextMath();
+}
+function finishMath(){
+  const sec=Math.max(1,Math.round((Date.now()-mathGame.start)/1000));
+  const acc=Math.round(mathGame.correct/mathGame.total*100);
+  state.brain.math.push({id:genId("mq"),date:todayKey(),acc,sec,type:"math"});
+  saveState();
+  document.getElementById("math-area").innerHTML=
+    `<div class="muted-sm">Сессия: ${acc}% (${mathGame.correct}/${mathGame.total}), ${sec} с.</div>`;
+  setText("math-status","Можно повторить позже.");
+  mathGame=null;
+  renderBrain();renderHome();
+}
+
+// ARROWS
+function startArrows(){
+  if(arrowsGame)return;
+  arrowsGame={round:0,total:5,results:[],seq:"",input:""};
+  const area=document.getElementById("arrows-area");
+  area.innerHTML='<div class="muted-sm">Раунд 1 из 5. Готовься.</div>';
+  setTimeout(runArrowsRound,700);
+}
+function randArrow(){
+  const arr=["↑","↓","←","→"];
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function runArrowsRound(){
+  const area=document.getElementById("arrows-area");
+  if(!arrowsGame || arrowsGame.round>=arrowsGame.total){finishArrows();return;}
+  arrowsGame.round++;
+  const len=3+arrowsGame.round-1;
+  let seq="";
+  for(let i=0;i<len;i++)seq+=randArrow();
+  arrowsGame.seq=seq;
+  arrowsGame.input="";
+  area.innerHTML=
+    `<div class="muted-sm">Раунд ${arrowsGame.round} из ${arrowsGame.total}. Запомни стрелки.</div>
+     <div class="brain-seq">${seq.split("").join(" ")}</div>`;
+  setTimeout(()=>{
+    area.innerHTML=
+      `<div class="muted-sm">Воспроизведи по кнопкам.</div>
+       <div class="btn-row">
+        <button class="btn" data-arrow-input="↑">↑</button>
+        <button class="btn" data-arrow-input="↓">↓</button>
+        <button class="btn" data-arrow-input="←">←</button>
+        <button class="btn" data-arrow-input="→">→</button>
+       </div>
+       <div class="muted-sm" id="arrows-progress">Ввод: —</div>`;
+  },1600);
+}
+function handleArrowInput(sym){
+  if(!arrowsGame)return;
+  arrowsGame.input+=sym;
+  const prog=document.getElementById("arrows-progress");
+  if(prog)prog.textContent="Ввод: "+arrowsGame.input.split("").join(" ");
+  if(arrowsGame.input.length>=arrowsGame.seq.length){
+    const ok=arrowsGame.input===arrowsGame.seq;
+    arrowsGame.results.push({seq:arrowsGame.seq,ans:arrowsGame.input,ok});
+    const area=document.getElementById("arrows-area");
+    area.innerHTML=`<div class="muted-sm">${ok?"Верно":"Ошибка."}</div>`;
+    setTimeout(runArrowsRound,800);
+  }
+}
+function finishArrows(){
+  if(!arrowsGame)return;
+  const correct=arrowsGame.results.filter(r=>r.ok).length;
+  const score=Math.round(correct/arrowsGame.results.length*100);
+  state.brain.arrows.push({id:genId("arw"),date:todayKey(),score});
+  saveState();
+  document.getElementById("arrows-area").innerHTML=
+    `<div class="muted-sm">Сессия: ${score}% (${correct}/${arrowsGame.results.length}).</div>`;
+  arrowsGame=null;
+  renderBrain();renderHome();
+}
+
+// STROOP
+const STROOP_COLORS=[
+  {name:"КРАСНЫЙ",css:"red"},
+  {name:"СИНИЙ",css:"blue"},
+  {name:"ЗЕЛЁНЫЙ",css:"green"},
+  {name:"ЖЁЛТЫЙ",css:"gold"}
+];
+function startStroop(){
+  if(stroopGame)return;
+  stroopGame={index:0,total:12,correct:0};
+  nextStroop();
+}
+function nextStroop(){
+  const area=document.getElementById("stroop-area");
+  if(!stroopGame)return;
+  if(stroopGame.index>=stroopGame.total){finishStroop();return;}
+  stroopGame.index++;
+  const word=randomFrom(STROOP_COLORS);
+  let color=randomFrom(STROOP_COLORS);
+  if(Math.random()<0.6){
+    // чаще конфликт — другой цвет
+    while(color.css===word.css) color=randomFrom(STROOP_COLORS);
+  }
+  stroopGame.current={word,color};
+  area.innerHTML=
+    `<div class="muted-sm">Задание ${stroopGame.index} из ${stroopGame.total}: выбери ЦВЕТ текста.</div>
+     <div class="brain-seq" style="color:${color.css};letter-spacing:.15em;">${word.name}</div>
+     <div class="btn-row">
+       ${STROOP_COLORS.map(c=>`<button class="btn" data-stroop-choice="${c.css}">${c.name}</button>`).join("")}
+     </div>`;
+}
+function handleStroopChoice(cssColor){
+  if(!stroopGame||!stroopGame.current)return;
+  if(cssColor===stroopGame.current.color.css)stroopGame.correct++;
+  nextStroop();
+}
+function finishStroop(){
+  const acc=Math.round(stroopGame.correct/stroopGame.total*100);
+  state.brain.stroop.push({id:genId("st"),date:todayKey(),acc});
+  saveState();
+  document.getElementById("stroop-area").innerHTML=
+    `<div class="muted-sm">Сессия: ${acc}% (${stroopGame.correct}/${stroopGame.total}).</div>`;
+  stroopGame=null;
+  renderBrain();renderHome();
+}
+
+// FEELINGS
+function renderFeelings(){
+  setText("feelings-meta",`Всего записей: ${state.moods.length}`);
+  const tagsBox=document.getElementById("feelings-tags");
+  tagsBox.innerHTML="";
+  state.tags.forEach(t=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="tag";b.dataset.tag=t;b.textContent=t;
+    if(feelTags.has(t))b.classList.add("tag-selected");
+    tagsBox.appendChild(b);
+  });
+
+  const t=todayKey();
+  const today=state.moods.filter(m=>m.dateTime.startsWith(t));
+  const list=document.getElementById("feelings-today");
+  list.innerHTML="";
+  if(!today.length){
+    setText("feelings-today-meta","Записей нет.");
+    list.innerHTML='<div class="muted-sm">Сделай хотя бы одну запись.</div>';
+  }else{
+    setText("feelings-today-meta",`${today.length} шт.`);
+    today.sort((a,b)=>a.dateTime.localeCompare(b.dateTime)).forEach(m=>{
+      const div=document.createElement("div");
+      div.className="feeling-item";
+      const icon=["💀","😕","😐","🙂","🔥"][m.mood-1]||"😐";
+      const tags=(m.tags||[]).join(", ")||"без тегов";
+      div.innerHTML=
+        `<div class="value-item-header">
+          <div>${icon} наст.${m.mood}/5 энерг.${m.energy}/5 стр.${m.stress}/5</div>
+          <div class="muted-sm">${new Date(m.dateTime).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}</div>
+        </div>
+        <div class="muted-sm">${tags}</div>
+        ${m.note?`<div class="muted-sm" style="margin-top:3px;">${m.note}</div>`:""}`;
+      list.appendChild(div);
+    });
+  }
+
+  // 7 дней — динамика
+  const weekBox=document.getElementById("feelings-week-bars");
+  weekBox.innerHTML="";
+  let daysWith=0,sumM=0,sumE=0,sumS=0;
+  const last7Keys=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);
+    const key=d.toISOString().slice(0,10);
+    last7Keys.push(key);
+    const arr=state.moods.filter(m=>m.dateTime.startsWith(key));
+    let avgM=0;
+    if(arr.length){
+      const avgE=arr.reduce((s,m)=>s+m.energy,0)/arr.length;
+      const avgS=arr.reduce((s,m)=>s+m.stress,0)/arr.length;
+      avgM=arr.reduce((s,m)=>s+m.mood,0)/arr.length;
+      daysWith++;sumM+=avgM;sumE+=avgE;sumS+=avgS;
+    }
+    const row=document.createElement("div");
+    row.className="mini-bar";
+    const perc=avgM?Math.round(avgM/5*100):0;
+    row.innerHTML=
+      `<div class="mini-bar-label">${formatDateShort(key)}</div>
+       <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${perc}%;"></div></div>
+       <div class="mini-bar-val">${avgM?avgM.toFixed(1):"—"}</div>`;
+    weekBox.appendChild(row);
+  }
+  const meta=document.getElementById("feelings-week-meta");
+  if(!daysWith)meta.textContent="Нет данных по неделе.";
+  else{
+    const avgM=sumM/daysWith,avgE=sumE/daysWith,avgS=sumS/daysWith;
+    meta.textContent=`ср. наст. ${avgM.toFixed(1)} энерг. ${avgE.toFixed(1)} стресс ${avgS.toFixed(1)}`;
+  }
+
+  // 7 дней — триггеры (топ тегов)
+  const tagCounts={};
+  last7Keys.forEach(k=>{
+    state.moods.filter(m=>m.dateTime.startsWith(k)).forEach(m=>{
+      (m.tags||[]).forEach(t=>{tagCounts[t]=(tagCounts[t]||0)+1;});
+    });
+  });
+  const tagMeta=document.getElementById("feelings-tags-meta");
+  const tagBody=document.getElementById("feelings-tags-body");
+  const entries=Object.entries(tagCounts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){
+    tagMeta.textContent="Триггеры не определены.";
+    tagBody.textContent="Отмечай теги — увидишь, что чаще всего влияет на настроение.";
+  }else{
+    const top=entries.slice(0,3);
+    tagMeta.textContent="ТОП-3 источника эмоций за неделю.";
+    tagBody.textContent=top.map(([tag,count])=>`${tag}: ${count} раз`).join(" · ");
+  }
+}
+
+function saveFeeling(){
+  if(!feelMood){alert("Выбери настроение.");return;}
+  const note=document.getElementById("feelings-note").value.trim();
+  const entry={
+    id:genId("fd"),
+    dateTime:new Date().toISOString(),
+    mood:feelMood,
+    energy:feelEnergy||feelMood,
+    stress:feelStress||3,
+    tags:[...feelTags],
+    note
+  };
+  state.moods.push(entry);
+  saveState();
+  feelMood=null;feelEnergy=null;feelStress=null;feelTags.clear();
+  document.getElementById("feelings-note").value="";
+  document.querySelectorAll("#feelings-mood-row .mood-btn,#feelings-energy-row .mood-btn,#feelings-stress-row .mood-btn").forEach(b=>b.classList.remove("mood-btn-active"));
+  renderFeelings();renderHome();
+}
+
+// VALUES
+function renderValues(){
+  setText("values-meta",`Всего принципов: ${state.values.length}`);
+  const list=document.getElementById("values-list");
+  list.innerHTML="";
+  if(!state.values.length){
+    list.innerHTML='<div class="muted-sm">Добавь хотя бы 2–3 принципа.</div>';
+  }else{
+    state.values.forEach(v=>{
+      const div=document.createElement("div");
+      div.className="value-item";
+      div.dataset.id=v.id;
+      div.innerHTML=
+        `<div class="value-item-header">
+          <div>${v.title}</div>
+          <div class="muted-sm">${v.active?"активен":"выключен"}</div>
+        </div>
+        <div class="muted-sm">${v.description||""}</div>
+        <div class="btn-row">
+          <button class="btn" data-val-act="toggle">Переключить</button>
+          <button class="btn" data-val-act="edit">Редакт.</button>
+          <button class="btn" data-val-act="del">Удалить</button>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+
+  const t=todayKey();
+  const tBox=document.getElementById("values-today");
+  const tMeta=document.getElementById("values-today-meta");
+  tBox.innerHTML="";
+  const active=state.values.filter(v=>v.active);
+  if(!active.length){
+    tMeta.textContent="Нет активных.";
+    tBox.innerHTML='<div class="muted-sm">Включи принципы выше.</div>';
+  }else{
+    const checks=state.valueChecks[t]||{};
+    let kept=0;
+    active.forEach(v=>{
+      const ck=checks[v.id]?.kept||false;
+      if(ck)kept++;
+      const comment=checks[v.id]?.comment||"";
+      const row=document.createElement("div");
+      row.className="value-item";
+      row.innerHTML=
+        `<div class="value-item-header">
+          <div>${v.title}</div>
+          <div><input type="checkbox" data-val-today="${v.id}" ${ck?"checked":""}></div>
+        </div>
+        <textarea class="input" data-val-comment="${v.id}" placeholder="Комментарий…">${comment}</textarea>`;
+      tBox.appendChild(row);
+    });
+    tMeta.textContent=`${kept}/${active.length} держишься сегодня`;
+  }
+
+  // неделя
+  const keys=[];
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i);d.setHours(0,0,0,0);
+    keys.push(d.toISOString().slice(0,10));
+  }
+  let sumPerc=0,cnt=0;
+  active.forEach(v=>{
+    let have=0,hit=0;
+    keys.forEach(k=>{
+      const ch=state.valueChecks[k]?.[v.id];
+      if(ch){have++;if(ch.kept)hit++;}
+    });
+    if(have){
+      const perc=Math.round(hit/have*100);
+      sumPerc+=perc;cnt++;
+    }
+  });
+  const wMeta=document.getElementById("values-week-meta");
+  const wText=document.getElementById("values-week-text");
+  if(!cnt){
+    wMeta.textContent="Мало отметок.";
+    wText.textContent="Начни хотя бы пару раз в неделю отмечать по ключевым принципам.";
+  }else{
+    const avg=sumPerc/cnt;
+    wMeta.textContent=`среднее попадание ≈ ${avg.toFixed(0)}%`;
+    if(avg>=80)wText.textContent="Неделя сильная по коду. Ты реально стараешься жить в линию со своими принципами.";
+    else if(avg>=40)wText.textContent="Средний уровень. Уже не живёшь против себя, но ещё нестабильно — нормально для процесса.";
+    else wText.textContent="Пока часто сдаёшь принципы. Это не приговор, а честный чекпоинт.";
+  }
+}
+
+// PEOPLE
+function allVocab(){return [...VOCAB_BASE,...(state.vocab.custom||[])];}
+
+function renderPeople(){
+  const t=todayKey();
+  // contacts
+  const meta=document.getElementById("contacts-meta");
+  const list=document.getElementById("contacts-list");
+  const dueBox=document.getElementById("contacts-due");
+  list.innerHTML="";
+  meta.textContent=`Контактов: ${state.contacts.length}`;
+  if(!state.contacts.length){
+    dueBox.textContent="Добавь людей, с кем хочешь держать связь.";
+  }else{
+    const due=state.contacts.filter(c=>{
+      if(!c.freqDays)return false;
+      const last=c.lastDate||c.created||t;
+      const d1=new Date(last),d2=new Date(t);
+      const diff=Math.floor((d2-d1)/(1000*60*60*24));
+      return diff>=c.freqDays;
+    });
+    dueBox.textContent=due.length?
+      "Стоит выйти на связь: "+due.map(c=>c.name).join(", "):
+      "Сегодня никого срочно пинговать не надо.";
+    state.contacts.forEach(c=>{
+      const div=document.createElement("div");
+      div.className="contact-item";
+      div.dataset.id=c.id;
+      div.innerHTML=
+        `<div class="contact-header">
+          <div>${c.name}</div>
+          <div class="muted-sm">${c.channel||""}</div>
+        </div>
+        <div class="muted-sm">
+          частота: ${c.freqDays?c.freqDays+" дн.":"—"} · последний: ${c.lastDate?formatDateShort(c.lastDate):"—"}
+        </div>
+        <div class="btn-row">
+          <button class="btn" data-contact-act="ping">Сегодня общались</button>
+          <button class="btn" data-contact-act="edit">Редакт.</button>
+          <button class="btn" data-contact-act="del">Удалить</button>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+
+  // missions
+  const mMeta=document.getElementById("missions-meta");
+  const mList=document.getElementById("missions-list");
+  mList.innerHTML="";
+  mMeta.textContent=`Всего миссий: ${state.missions.length}`;
+  if(!state.missions.length){
+    mList.innerHTML='<div class="muted-sm">Создай хотя бы одну миссию на людей/нетворк.</div>';
+  }else{
+    const today=state.missions.filter(m=>m.date===t);
+    if(today.length)mMeta.textContent+=` · на сегодня: ${today.length}`;
+    state.missions.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{
+      const div=document.createElement("div");
+      div.className="mission-item";
+      div.dataset.id=m.id;
+      div.innerHTML=
+        `<div class="mission-header">
+          <div>${m.title}</div>
+          <div class="chip ${m.done?"chip-good":""}">${m.done?"done":"open"}</div>
+        </div>
+        <div class="muted-sm">${formatDateShort(m.date)}</div>
+        <div class="btn-row">
+          <button class="btn" data-mission-act="toggle">${m.done?"Снять":"Сделано"}</button>
+          <button class="btn" data-mission-act="del">Удалить</button>
+        </div>`;
+      mList.appendChild(div);
+    });
+  }
+
+  // social quests
+  const sMeta=document.getElementById("social-meta");
+  const sLogs=state.conv.logs.filter(l=>l.date===t && l.type==="social");
+  sMeta.textContent=`сегодня выполнено: ${sLogs.length}`;
+  if(!currentSocial)setText("social-body","Нажми «Задание», чтобы получить мини-квест на людей/общение.");
+
+  // vocab
+  const logs=state.vocab.logs||[];
+  const known=logs.filter(l=>l.status==="known").length;
+  const review=logs.filter(l=>l.status==="review").length;
+  setText("vocab-meta",`знаю: ${known} · повтор: ${review}`);
+  if(!currentVocab){
+    setText("vocab-body","Нажми «Слово», чтобы получить фразу.");
+  }
+
+  // talk / knowledge
+  const cLogs=state.conv.logs||[];
+  const todayTalk=cLogs.filter(l=>l.date===t && l.type==="talk").length;
+  const todayKnow=cLogs.filter(l=>l.date===t && l.type==="knowledge").length;
+  setText("talk-meta",`разговоров: ${todayTalk} · тем: ${todayKnow}`);
+}
+
+// EXPORT/IMPORT + SETTINGS
+function renderSettings(){
+  const created=state.meta.created||todayKey();
+  const days=1+Math.floor((new Date(todayKey())-new Date(created))/(1000*60*60*24));
+  setText("profile-meta",`MindOS используется ~${days} дн.`);
+  document.getElementById("profile-name").value=state.profile.name||"";
+  document.getElementById("profile-focus").value=(state.profile.focus||[]).join(", ");
+
+  const list=document.getElementById("settings-habits-list");
+  const meta=document.getElementById("settings-habits-meta");
+  list.innerHTML="";
+  const active=state.habits.filter(h=>h.active).length;
+  meta.textContent=`Всего: ${state.habits.length} · активных: ${active}`;
+  if(!state.habits.length){
+    list.innerHTML='<div class="muted-sm">Добавь привычки.</div>';
+  }else{
+    state.habits.forEach(h=>{
+      const div=document.createElement("div");
+      div.className="value-item";
+      div.dataset.id=h.id;
+      div.innerHTML=
+        `<div class="value-item-header">
+          <div>${h.title}</div>
+          <div class="muted-sm">${h.active?"активна":"выключена"}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" data-habit-act="toggle">Переключить</button>
+          <button class="btn" data-habit-act="edit">Редакт.</button>
+          <button class="btn" data-habit-act="del">Удалить</button>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+}
+
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="mindos_backup.json";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// VOCAB / TALK / SOCIAL HELPERS
+function showNextVocab(){
+  const all=allVocab();
+  if(!all.length)return;
+  currentVocab=randomFrom(all);
+  const txt=`${currentVocab.phrase} — ${currentVocab.tr||""}`;
+  setText("vocab-body",txt);
+}
+function markVocab(status){
+  if(!currentVocab){alert("Сначала нажми «Слово».");return;}
+  state.vocab.logs.push({id:currentVocab.id,date:todayKey(),status});
+  saveState();renderPeople();
+}
+function showTalk(kind){
+  let src;
+  if(kind==="ice")src=TALK_ICE;
+  else if(kind==="deep")src=TALK_DEEP;
+  else src=TALK_SMART;
+  currentTalk={kind,text:randomFrom(src)};
+  setText("talk-body",currentTalk.text);
+}
+function markTalkDone(){
+  if(!currentTalk){alert("Сначала сгенерируй вопрос.");return;}
+  state.conv.logs.push({id:genId("tk"),date:todayKey(),type:"talk",kind:currentTalk.kind,text:currentTalk.text});
+  saveState();renderPeople();
+}
+function showTopic(){
+  currentTopic=randomFrom(KNOW_TOPICS);
+  setText("knowledge-body",currentTopic);
+}
+function markTopicDone(){
+  if(!currentTopic){alert("Сначала сгенерируй тему.");return;}
+  state.conv.logs.push({id:genId("kn"),date:todayKey(),type:"knowledge",text:currentTopic});
+  saveState();renderPeople();
+}
+function showSocial(){
+  currentSocial=randomFrom(SOCIAL_QUESTS);
+  setText("social-body",currentSocial);
+}
+function markSocialDone(){
+  if(!currentSocial){alert("Сначала сгенерируй задание.");return;}
+  state.conv.logs.push({id:genId("sc"),date:todayKey(),type:"social",text:currentSocial});
+  saveState();renderPeople();renderHome();
+}
+
+// INIT
+document.addEventListener("DOMContentLoaded",()=>{
+  loadState();
+  updateHeader();
+  setInterval(updateHeader,60000);
+
+  renderHome();renderBrain();renderFeelings();renderValues();renderPeople();renderSettings();
+
+  // nav
+  document.querySelectorAll(".nav-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const v=btn.dataset.view;
+      document.querySelectorAll(".view").forEach(s=>s.classList.remove("view-active"));
+      document.getElementById("view-"+v).classList.add("view-active");
+      document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("nav-btn-active"));
+      btn.classList.add("nav-btn-active");
+      if(v==="home")renderHome();
+      if(v==="brain")renderBrain();
+      if(v==="feelings")renderFeelings();
+      if(v==="values")renderValues();
+      if(v==="people")renderPeople();
+      if(v==="settings")renderSettings();
+    });
+  });
+
+  // home mood
+  document.getElementById("home-mood-row").addEventListener("click",e=>{
+    const btn=e.target.closest(".mood-btn");if(!btn)return;
+    const mood=Number(btn.dataset.mood);if(!mood)return;
+    const entry={
+      id:genId("qm"),
+      dateTime:new Date().toISOString(),
+      mood,energy:mood,stress:3,tags:[],note:""
+    };
+    state.moods.push(entry);saveState();
+    renderHome();renderFeelings();
+  });
+
+  // home habits
+  document.getElementById("home-habits").addEventListener("change",e=>{
+    const cb=e.target.closest("input[data-home-habit]");if(!cb)return;
+    const id=cb.dataset.homeHabit;const t=todayKey();
+    if(!state.habitChecks[t])state.habitChecks[t]={};
+    if(cb.checked)state.habitChecks[t][id]=true;else delete state.habitChecks[t][id];
+    saveState();renderHome();updateHeader();
+  });
+  // home values
+  document.getElementById("home-values").addEventListener("change",e=>{
+    const cb=e.target.closest("input[data-home-value]");if(!cb)return;
+    const id=cb.dataset.homeValue;const t=todayKey();
+    if(!state.valueChecks[t])state.valueChecks[t]={};
+    if(!state.valueChecks[t][id])state.valueChecks[t][id]={kept:false,comment:""};
+    state.valueChecks[t][id].kept=cb.checked;
+    saveState();renderHome();renderValues();updateHeader();
+  });
+
+  // brain
+  document.getElementById("brain-memory-start").onclick=startMemGame;
+  document.getElementById("brain-memory-reset").onclick=()=>{memGame=null;document.getElementById("brain-memory-area").textContent="Нажми «Старт».";};
+  document.getElementById("brain-react-start").onclick=startReact;
+  document.getElementById("brain-react-area").onclick=reactClick;
+  document.getElementById("math-start").onclick=startMath;
+  document.getElementById("math-submit").onclick=submitMath;
+  document.getElementById("math-answer").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();submitMath();}
+  });
+  document.getElementById("arrows-start").onclick=startArrows;
+  document.getElementById("arrows-area").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-arrow-input]");if(!btn)return;
+    handleArrowInput(btn.dataset.arrowInput);
+  });
+  document.getElementById("stroop-start").onclick=startStroop;
+  document.getElementById("stroop-area").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-stroop-choice]");if(!btn)return;
+    handleStroopChoice(btn.dataset.stroopChoice);
+  });
+
+  // feelings buttons
+  document.getElementById("feelings-mood-row").addEventListener("click",e=>{
+    const btn=e.target.closest(".mood-btn");if(!btn)return;
+    feelMood=Number(btn.dataset.m);document.querySelectorAll("#feelings-mood-row .mood-btn").forEach(b=>b.classList.remove("mood-btn-active"));
+    btn.classList.add("mood-btn-active");
+  });
+  document.getElementById("feelings-energy-row").addEventListener("click",e=>{
+    const btn=e.target.closest(".mood-btn");if(!btn)return;
+    feelEnergy=Number(btn.dataset.e);document.querySelectorAll("#feelings-energy-row .mood-btn").forEach(b=>b.classList.remove("mood-btn-active"));
+    btn.classList.add("mood-btn-active");
+  });
+  document.getElementById("feelings-stress-row").addEventListener("click",e=>{
+    const btn=e.target.closest(".mood-btn");if(!btn)return;
+    feelStress=Number(btn.dataset.s);document.querySelectorAll("#feelings-stress-row .mood-btn").forEach(b=>b.classList.remove("mood-btn-active"));
+    btn.classList.add("mood-btn-active");
+  });
+  document.getElementById("feelings-tags").addEventListener("click",e=>{
+    const btn=e.target.closest(".tag");if(!btn)return;
+    const t=btn.dataset.tag;
+    if(feelTags.has(t))feelTags.delete(t);else feelTags.add(t);
+    btn.classList.toggle("tag-selected");
+  });
+  document.getElementById("feelings-add-tag").onclick=()=>{
+    const t=prompt("Новый тег:");if(!t)return;
+    if(!state.tags.includes(t))state.tags.push(t);
+    feelTags.add(t);saveState();renderFeelings();
+  };
+  document.getElementById("feelings-save").onclick=saveFeeling;
+
+  // values
+  document.getElementById("values-add").onclick=()=>{
+    const title=prompt("Название принципа:");if(!title)return;
+    const desc=prompt("Краткое описание:")||"";
+    state.values.push({id:genId("val"),title,description:desc,active:true});
+    saveState();renderValues();renderHome();
+  };
+  document.getElementById("values-list").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-val-act]");if(!btn)return;
+    const act=btn.dataset.valAct;
+    const item=btn.closest(".value-item");if(!item)return;
+    const id=item.dataset.id;
+    const v=state.values.find(x=>x.id===id);if(!v)return;
+    if(act==="toggle"){v.active=!v.active;}
+    else if(act==="edit"){
+      const nt=prompt("Название:",v.title);if(!nt)return;
+      const nd=prompt("Описание:",v.description||"")||"";
+      v.title=nt;v.description=nd;
+    }else if(act==="del"){
+      if(!confirm("Удалить принцип?"))return;
+      state.values=state.values.filter(x=>x.id!==id);
+    }
+    saveState();renderValues();renderHome();
+  });
+  document.getElementById("values-today").addEventListener("change",e=>{
+    const cb=e.target.closest("input[data-val-today]");if(!cb)return;
+    const id=cb.dataset.valToday;const t=todayKey();
+    if(!state.valueChecks[t])state.valueChecks[t]={};
+    if(!state.valueChecks[t][id])state.valueChecks[t][id]={kept:false,comment:""};
+    state.valueChecks[t][id].kept=cb.checked;
+    saveState();renderValues();renderHome();updateHeader();
+  });
+  document.getElementById("values-today").addEventListener("input",e=>{
+    const ta=e.target.closest("textarea[data-val-comment]");if(!ta)return;
+    const id=ta.dataset.valComment;const t=todayKey();
+    if(!state.valueChecks[t])state.valueChecks[t]={};
+    if(!state.valueChecks[t][id])state.valueChecks[t][id]={kept:false,comment:""};
+    state.valueChecks[t][id].comment=ta.value;
+    saveState();
+  });
+
+  // contacts
+  document.getElementById("contacts-add").onclick=()=>{
+    const name=prompt("Имя:");if(!name)return;
+    const channel=prompt("Канал (tg, ig, оффлайн…):")||"";
+    const freq=parseInt(prompt("Раз в сколько дней держать связь? (число)",7))||0;
+    state.contacts.push({id:genId("ct"),name,channel,freqDays:freq,lastDate:null,created:todayKey(),tags:[]});
+    saveState();renderPeople();renderHome();
+  };
+  document.getElementById("contacts-list").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-contact-act]");if(!btn)return;
+    const act=btn.dataset.contactAct;
+    const item=btn.closest(".contact-item");if(!item)return;
+    const id=item.dataset.id;
+    const c=state.contacts.find(x=>x.id===id);if(!c)return;
+    if(act==="ping"){c.lastDate=todayKey();}
+    else if(act==="edit"){
+      const nn=prompt("Имя:",c.name)||c.name;
+      const ch=prompt("Канал:",c.channel||"")||"";
+      const fr=parseInt(prompt("Раз в сколько дней связь?",c.freqDays||7))||0;
+      c.name=nn;c.channel=ch;c.freqDays=fr;
+    }else if(act==="del"){
+      if(!confirm("Удалить контакт?"))return;
+      state.contacts=state.contacts.filter(x=>x.id!==id);
+    }
+    saveState();renderPeople();
+  });
+
+  // missions
+  document.getElementById("missions-add").onclick=()=>{
+    const title=prompt("Миссия по людям/нетворку:");if(!title)return;
+    const date=prompt("Дата (YYYY-MM-DD) или пусто для сегодня:",todayKey())||todayKey();
+    state.missions.push({id:genId("ms"),title,date,done:false});
+    saveState();renderPeople();renderHome();
+  };
+  document.getElementById("missions-list").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-mission-act]");if(!btn)return;
+    const act=btn.dataset.missionAct;
+    const item=btn.closest(".mission-item");if(!item)return;
+    const id=item.dataset.id;
+    const m=state.missions.find(x=>x.id===id);if(!m)return;
+    if(act==="toggle"){m.done=!m.done;}
+    else if(act==="del"){
+      if(!confirm("Удалить миссию?"))return;
+      state.missions=state.missions.filter(x=>x.id!==id);
+    }
+    saveState();renderPeople();renderHome();
+  });
+
+  // social quests
+  document.getElementById("social-next").onclick=showSocial;
+  document.getElementById("social-done").onclick=markSocialDone;
+
+  // vocab
+  document.getElementById("vocab-next").onclick=showNextVocab;
+  document.getElementById("vocab-know").onclick=()=>markVocab("known");
+  document.getElementById("vocab-review").onclick=()=>markVocab("review");
+  document.getElementById("vocab-add").onclick=()=>{
+    const phrase=prompt("Слово/фраза:");if(!phrase)return;
+    const tr=prompt("Перевод/объяснение:")||"";
+    const it={id:genId("cv"),phrase,tr};
+    state.vocab.custom.push(it);
+    saveState();currentVocab=it;
+    setText("vocab-body",`${it.phrase} — ${it.tr}`);
+  };
+
+  // talk / knowledge
+  document.getElementById("talk-ice").onclick=()=>showTalk("ice");
+  document.getElementById("talk-deep").onclick=()=>showTalk("deep");
+  document.getElementById("talk-smart").onclick=()=>showTalk("smart");
+  document.getElementById("talk-done").onclick=markTalkDone;
+  document.getElementById("knowledge-next").onclick=showTopic;
+  document.getElementById("knowledge-done").onclick=markTopicDone;
+
+  // profile & habits
+  document.getElementById("profile-save").onclick=()=>{
+    const name=document.getElementById("profile-name").value.trim();
+    const focus=document.getElementById("profile-focus").value.split(",").map(s=>s.trim()).filter(Boolean);
+    state.profile={name,focus};
+    saveState();updateHeader();renderSettings();
+  };
+  document.getElementById("habit-add").onclick=()=>{
+    const title=prompt("Название привычки:");if(!title)return;
+    state.habits.push({id:genId("hb"),title,active:true});
+    saveState();renderSettings();renderHome();
+  };
+  document.getElementById("settings-habits-list").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-habit-act]");if(!btn)return;
+    const act=btn.dataset.habitAct;
+    const item=btn.closest(".value-item");if(!item)return;
+    const id=item.dataset.id;
+    const h=state.habits.find(x=>x.id===id);if(!h)return;
+    if(act==="toggle"){h.active=!h.active;}
+    else if(act==="edit"){
+      const nt=prompt("Название:",h.title);if(!nt)return;h.title=nt;
+    }else if(act==="del"){
+      if(!confirm("Удалить привычку?"))return;
+      state.habits=state.habits.filter(x=>x.id!==id);
+    }
+    saveState();renderSettings();renderHome();
+  });
+
+  // export/import
+  document.getElementById("export-json").onclick=exportJSON;
+  document.getElementById("import-json").addEventListener("change",e=>{
+    const file=e.target.files[0];if(!file)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const obj=JSON.parse(r.result);
+        if(obj&&typeof obj==="object"){state=obj;saveState();location.reload();}
+        else alert("Некорректный файл.");
+      }catch(err){alert("Ошибка JSON.");}
+    };
+    r.readAsText(file);
+  });
+});
+</script>
+</body>
+</html>
